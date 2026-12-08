@@ -1,0 +1,32 @@
+# The site form creates issues with the owner's token, and GitHub does not notify people
+# about their own actions. A comment from the Actions bot that mentions the owner does.
+name: Notify owner
+
+on:
+  issues:
+    types: [opened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue number to notify about
+        type: number
+        required: true
+
+permissions:
+  issues: write
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mention the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          ISSUE: ${{ github.event.issue.number || inputs.issue }}
+        run: |
+          gh issue comment "$ISSUE" --repo "$REPO" --body "@$OWNER: new report.
+
+          Thank you! You can add details in a comment (a GitHub account is needed).
+          Дякуємо! Доповнити звіт можна коментарем (потрібен акаунт GitHub)."
